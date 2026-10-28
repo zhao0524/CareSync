@@ -2,6 +2,23 @@
 
 AI-powered care coordination platform for Personal Support Workers (PSWs), family members, and care coordinators. Built for the Canadian home care context with a focus on data residency, 24/7 availability, and intelligent handoff between shifts.
 
+In home care, a client may see several different PSWs in a week, and important context (a new medication, a fall, a change in mood) gets lost between shifts. CareSync gives every client a persistent AI memory. Three specialised agents read and write to it: one briefs each incoming PSW, one watches overnight for medication risks, and one keeps families informed in plain language.
+
+**Live demo:** https://frontend-three-iota-42.vercel.app/
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | React 18, Vite, Tailwind CSS 4, Framer Motion, Spline |
+| Backend | Node.js, Express, node-cron, Bull + Redis (optional) |
+| AI agents & memory | Backboard.io (Handoff, Sentinel, and Family agents; document RAG) |
+| Auth | Auth0 (role-based: PSW, family, coordinator) |
+| Database | PostgreSQL (Vultr Managed) |
+| File storage | Vultr Object Storage (S3-compatible) |
+| Email | Resend |
+| Hosting | Vercel (frontend), Vultr VPS + PM2 (backend) |
+
 ## Architecture
 
 ```
@@ -50,7 +67,8 @@ caresync/
 │   │   ├── family.js           # POST /api/family/draft, GET /api/family/summaries
 │   │   ├── documents.js        # POST /api/documents/upload, GET /api/documents
 │   │   ├── clients.js          # GET/POST/PUT/DELETE /api/clients
-│   │   └── admin.js            # Auth0 user/role management
+│   │   ├── admin.js            # Auth0 user/role management
+│   │   └── debug.js            # Dev only: manually trigger the nightly jobs
 │   ├── services/
 │   │   ├── backboard.js        # Backboard.io API (threads, agents, memory, docs)
 │   │   ├── vultrStorage.js     # S3-compatible upload/download/signed URLs
@@ -59,6 +77,7 @@ caresync/
 │   │   └── documentWorker.js   # Bull worker for async Backboard RAG indexing
 │   └── scripts/
 │       ├── seed-margaret-chen.js   # Demo data: Margaret Chen profile + visits
+│       ├── seed-john-stone.js      # Demo data: John Stone profile + visits
 │       └── run-schema.js           # Standalone schema migration runner
 │
 ├── frontend/                   # React + Vite SPA
@@ -68,6 +87,8 @@ caresync/
 │   │   ├── useApi.js           # Authenticated fetch hooks (fetchWithAuth, uploadWithAuth)
 │   │   ├── pages/
 │   │   │   ├── LandingPage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── AboutPSW.jsx / AboutFamily.jsx / AboutCoordinator.jsx
 │   │   │   ├── PSWDashboard.jsx
 │   │   │   ├── FamilyPortal.jsx
 │   │   │   └── CoordinatorDashboard.jsx
@@ -103,6 +124,7 @@ To seed demo data:
 
 ```bash
 node scripts/seed-margaret-chen.js
+node scripts/seed-john-stone.js
 ```
 
 ### Frontend
